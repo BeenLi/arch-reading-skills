@@ -12,6 +12,7 @@ arxiv_id: {arxiv_id}
 image_source: online  # online（默认）/ mixed / local
 arxiv_html: {arxiv_html_url}  # 如有
 created: {date}
+read_status: 待读  # 待读 / 在读 / 已读 / 精读；新笔记一律填 待读，由用户在 PaperNotes.base 看板里拖动推进
 ---
 
 <!--

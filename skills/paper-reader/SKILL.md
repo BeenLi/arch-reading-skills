@@ -126,8 +126,11 @@ doi: 10.1145/example
 arxiv_id: 2501.01234
 image_source: online  # online / mixed / local；本地 PDF 裁图全部使用本地图片时填 local
 created: YYYY-MM-DD
+read_status: 待读  # 待读 / 在读 / 已读 / 精读；新笔记一律填 待读
 ---
 ```
+
+`read_status` 是阅读进度（不用通用的 `status`，它在 vault 里被求职、项目笔记占用，会污染属性值的下拉建议），只由用户在 Obsidian 的 `PaperNotes.base` 阅读看板里推进。生成笔记时一律写 `待读`；重新生成已有笔记时保留原值，不要覆盖。
 
 其中 `method_name` 在 systems / LLM 论文中表示**主系统名 / 运行时名 / 内核名 / 架构名**。
 优先使用标题冒号前的显式名称（如 `WindServe`, `Oaken`, `ZipServ`）；没有明确系统名时，宁可保守使用论文标题，也不要强行臆造缩写。
