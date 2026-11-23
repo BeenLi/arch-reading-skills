@@ -5,7 +5,9 @@ Writes go through the running Zotero app instead of editing zotero.sqlite, so
 they show up in the UI at once, sync like any local edit, and cannot be
 overwritten by an open Zotero. Each write needs a key that Zotero hands out
 only after the user clicks Allow in a dialog; unless they choose "Always
-Allow", the key works for a single write. Item versions guard against
+Allow", the key works for a single write. An "Always Allow" key is cached in
+~/.config/arch-reading-skills/zotero-local-api-keys.json so later runs reuse
+it instead of prompting again. Item versions guard against
 overwriting a change made in the meantime.
 
 See https://www.zotero.org/support/dev/web_api/v3/local_api
@@ -14,8 +16,23 @@ See https://www.zotero.org/support/dev/web_api/v3/local_api
 from __future__ import annotations
 
 import json
+import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
+
+
+def _find_shared_scripts() -> Path:
+    """Source first (repo or plugin cache), else the copy sync_shared.py vendors into <skill>/_shared."""
+    here = Path(__file__).resolve()
+    if (here.parents[3] / "scripts" / "sync_shared.py").exists():
+        return here.parents[2] / "_shared" / "scripts"
+    return here.parents[1] / "_shared" / "scripts"
+
+
+if str(_find_shared_scripts()) not in sys.path:
+    sys.path.insert(0, str(_find_shared_scripts()))
+import zotero_key_cache  # noqa: E402
 
 DEFAULT_BASE_URL = "http://localhost:23119/api"
 LIBRARY = "users/0"
@@ -90,12 +107,17 @@ class ZoteroLocalApi:
             raise LocalApiError(f"写入授权失败（HTTP {status}）", status)
         self._key = payload["key"]
         self._remember = bool(payload.get("remember"))
+        if self._remember:
+            zotero_key_cache.put(self.server_id(), self.app_name, self._key)
 
     def update_item(self, key: str, changes: dict, version: int | None = None) -> None:
         """PATCH ``changes`` into item ``key``; raises VersionConflict if it changed since ``version``."""
         if version is None:
             version = self.get_item(key)["version"]
         for attempt in range(2):
+            if self._key is None and attempt == 0:
+                self._key = zotero_key_cache.get(self.server_id(), self.app_name)
+                self._remember = self._key is not None
             if self._key is None:
                 self.authorize()
             status, _, _ = self._request(
@@ -109,6 +131,8 @@ class ZoteroLocalApi:
                 },
             )
             if status == 401 and attempt == 0:
+                if self._remember:
+                    zotero_key_cache.forget(self.server_id(), self.app_name)  # revoked in Zotero
                 self._key = None  # expired or already used: ask once more
                 continue
             break

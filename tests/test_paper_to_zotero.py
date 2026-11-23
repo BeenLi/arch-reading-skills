@@ -95,3 +95,30 @@ def test_default_config_ships_reference_taxonomy(monkeypatch, tmp_path):
         assert "Memory & Storage / Storage Systems" in cfg["collection_hints"]
     finally:
         user_config.load_user_config.cache_clear()
+
+
+def test_always_allow_key_is_reused_by_the_next_run(monkeypatch, tmp_path):
+    """Zotero prompts on every /local/authorize; a second run must reuse the cached key."""
+    import json
+    monkeypatch.setenv("ARCH_READING_ZOTERO_KEYS", str(tmp_path / "keys.json"))
+    calls = {"authorize": 0}
+    valid = set()
+
+    def fake_req(self, method, path, body=None, headers=None, ctype="application/json", raw=False):
+        if path == "/":
+            return 200, {"Zotero-Server-ID": "srv"}, b""
+        if path == "local/authorize":
+            calls["authorize"] += 1
+            key = f"k{calls['authorize']}"; valid.add(key)
+            return 200, {}, json.dumps({"key": key, "remember": True}).encode()
+        if headers.get("Zotero-API-Key") not in valid:
+            return 401, {}, b""
+        return 200, {}, b"{}"
+
+    monkeypatch.setattr(zotero_add.Api, "req", fake_req)
+    assert zotero_add.Api().write("POST", "users/0/items", [{}])[0] == 200
+    assert zotero_add.Api().write("POST", "users/0/items", [{}])[0] == 200
+    assert calls["authorize"] == 1
+    valid.clear()  # authorizations cleared in Zotero settings
+    assert zotero_add.Api().write("POST", "users/0/items", [{}])[0] == 200
+    assert calls["authorize"] == 2

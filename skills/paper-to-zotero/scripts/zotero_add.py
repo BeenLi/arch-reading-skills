@@ -6,7 +6,8 @@
   python3 zotero_add.py add --meta meta.json --pdf paper.pdf --collection KEY [--collection KEY2]
 
 Writes go through the running Zotero app (http://localhost:23119/api): Zotero pops an
-authorization dialog; choose "Always Allow" once, otherwise every write asks again.
+authorization dialog; choose "Always Allow" once and the key is cached
+(~/.config/arch-reading-skills/zotero-local-api-keys.json), so later runs don't ask again.
 """
 import argparse, glob, hashlib, json, os, re, sys, urllib.parse, urllib.request, urllib.error
 from pathlib import Path
@@ -20,6 +21,7 @@ def _find_shared_scripts():
 
 sys.path.insert(0, str(_find_shared_scripts()))
 from user_config import paper_to_zotero_config
+import zotero_key_cache
 
 BASE = os.environ.get("ZOTERO_LOCAL_API", "http://localhost:23119/api")
 LIB = "users/0"
@@ -58,14 +60,21 @@ class Api:
         if st == 429: sys.exit(f"授权请求太频繁，请 {h.get('Retry-After','60')} 秒后再试")
         if st != 200: sys.exit(f"写入授权失败 HTTP {st}: {raw[:300]!r}")
         p = json.loads(raw); self.key = p["key"]; self.remember = bool(p.get("remember"))
+        if self.remember: zotero_key_cache.put(self.server_id(), APP, self.key)
+    def load_cached_key(self):
+        """Reuse an "Always Allow" key from an earlier run instead of prompting again."""
+        self.key = zotero_key_cache.get(self.server_id(), APP)
+        self.remember = self.key is not None
     def write(self, method, path, body=None, headers=None, ctype="application/json", raw=False):
         """Authorized write; re-authorizes once on 401; drops single-use key after success."""
         for attempt in range(2):
+            if not self.key and attempt == 0: self.load_cached_key()
             if not self.key: self.authorize()
             hdr = {"Zotero-Server-ID": self.server_id(), "Zotero-API-Key": self.key}
             hdr.update(headers or {})
             st, h, out = self.req(method, path, body, hdr, ctype, raw)
             if st == 401 and attempt == 0:
+                if self.remember: zotero_key_cache.forget(self.server_id(), APP)  # revoked in Zotero
                 self.key = None; continue
             break
         if 200 <= st < 300 and not self.remember: self.key = None

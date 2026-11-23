@@ -1,5 +1,8 @@
 import json
+import os
+import stat
 import sys
+import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -91,6 +94,15 @@ def make_handler(state: FakeZotero):
 
 
 class LocalApiTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.key_file = Path(tmp.name) / "keys.json"
+        old = os.environ.get("ARCH_READING_ZOTERO_KEYS")
+        os.environ["ARCH_READING_ZOTERO_KEYS"] = str(self.key_file)
+        self.addCleanup(lambda: os.environ.__setitem__("ARCH_READING_ZOTERO_KEYS", old)
+                        if old is not None else os.environ.pop("ARCH_READING_ZOTERO_KEYS", None))
+
     def start(self, **kwargs):
         self.state = FakeZotero(**kwargs)
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.state))
@@ -124,6 +136,28 @@ class LocalApiTest(unittest.TestCase):
         api.update_item("ABCD1234", {"title": "One"})
         api.update_item("ABCD1234", {"title": "Two"})
         self.assertEqual(self.state.authorizations, 1)
+
+    def test_remembered_key_survives_a_new_process(self):
+        api = self.start(remember=True)
+        api.update_item("ABCD1234", {"title": "One"})
+        fresh = ZoteroLocalApi(base_url=api.base_url)  # what the next script run looks like
+        fresh.update_item("ABCD1234", {"title": "Two"})
+        self.assertEqual(self.state.authorizations, 1)
+        self.assertEqual(stat.S_IMODE(self.key_file.stat().st_mode), 0o600)
+
+    def test_single_use_key_is_not_cached(self):
+        api = self.start()
+        api.update_item("ABCD1234", {"title": "One"})
+        self.assertFalse(self.key_file.exists())
+
+    def test_revoked_cached_key_reauthorizes_once(self):
+        api = self.start(remember=True)
+        api.update_item("ABCD1234", {"title": "One"})
+        self.state.keys.clear()  # user cleared authorizations in Zotero settings
+        fresh = ZoteroLocalApi(base_url=api.base_url)
+        fresh.update_item("ABCD1234", {"title": "Two"})
+        self.assertEqual(self.state.authorizations, 2)
+        self.assertIn("key2", self.key_file.read_text())
 
     def test_stale_version_raises_and_changes_nothing(self):
         api = self.start()
