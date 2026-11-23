@@ -195,7 +195,7 @@ EOF
 | `mocs.filename_prefix` | MOC 文件名前缀，常用 `_index_` |
 | `repo_reader.guide_dir` | `repo-reader` 写架构文档的 vault 目录 |
 | `paper_to_zotero.collection_root` | `paper-to-zotero` 在哪个 Zotero 分类下挑叶子；默认 `Computer Architecture`；空字符串表示整个库。库里没有这个分类时 skill 会停下，告诉你原因和怎么改 |
-| `paper_to_zotero.collection_hints` | 叶子说明，键是相对分类根的路径（`Memory & Storage / Storage Systems`），值写这里放什么论文。默认带 18 个体系结构叶子的说明，可以照着在 Zotero 里建分类；想按自己的方式分类就在个人配置里写自己的。说明按键逐条合并，只显示在库里真实存在的叶子旁，对不上的默认说明不会出现 |
+| `paper_to_zotero.collection_hints` | 叶子说明，键是相对分类根的路径（`Memory & Storage / Storage Systems`），值写这里放什么论文。默认带 22 个体系结构叶子的说明，可以照着在 Zotero 里建分类；想按自己的方式分类就在个人配置里写自己的。说明按键逐条合并，只显示在库里真实存在的叶子旁，对不上的默认说明不会出现 |
 
 哪个 skill、哪个脚本读哪一项，见 [`ARCHITECTURE.md` §5](ARCHITECTURE.md#5-配置)。
 

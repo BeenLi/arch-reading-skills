@@ -91,7 +91,7 @@ def test_default_config_ships_reference_taxonomy(monkeypatch, tmp_path):
     try:
         cfg = user_config.paper_to_zotero_config()
         assert cfg["collection_root"] == "Computer Architecture"
-        assert len(cfg["collection_hints"]) == 18
+        assert len(cfg["collection_hints"]) == 22
         assert "Memory & Storage / Storage Systems" in cfg["collection_hints"]
     finally:
         user_config.load_user_config.cache_clear()

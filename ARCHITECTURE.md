@@ -298,7 +298,7 @@ python3 skills/daily-papers/scripts/download_note_images.py "<笔记>"
 | `automation.git_commit` / `git_push` | 是否提交 vault（默认关；push 只在 commit 开启时生效） |
 | `mocs.filename_prefix` | 目录页文件名前缀，常用 `_index_` |
 | `repo_reader.guide_dir` | repo-reader 写架构文档的 vault 目录 |
-| `paper_to_zotero.collection_root` / `collection_hints` | paper-to-zotero 挑叶子分类的 Zotero 根分类（默认 `Computer Architecture`，空 = 整个库；库里没有这个分类时停下并提示怎么配置）和各叶子的说明（默认 18 条体系结构分类，作参考）；`zotero_add.py collections` 把说明印在叶子旁 |
+| `paper_to_zotero.collection_root` / `collection_hints` | paper-to-zotero 挑叶子分类的 Zotero 根分类（默认 `Computer Architecture`，空 = 整个库；库里没有这个分类时停下并提示怎么配置）和各叶子的说明（默认 22 条体系结构分类，作参考）；`zotero_add.py collections` 把说明印在叶子旁 |
 
 ## 6. 目录约定
 

@@ -195,7 +195,7 @@ How it is read:
 | `mocs.filename_prefix` | Index page file-name prefix, usually `_index_` |
 | `repo_reader.guide_dir` | Vault folder where `repo-reader` writes architecture guides |
 | `paper_to_zotero.collection_root` | Zotero collection under which `paper-to-zotero` picks a leaf; default `Computer Architecture`; an empty string means the whole library. If the library has no such collection, the skill stops and tells you why and how to change it |
-| `paper_to_zotero.collection_hints` | Notes on each leaf: the key is the path below the root (`Memory & Storage / Storage Systems`), the value says which papers go there. The defaults describe 18 architecture leaves you can copy as a starting taxonomy in Zotero; to file papers your own way, write your own in your config file. Hints merge key by key and appear only next to leaves that exist in your library, so defaults that do not match never show up |
+| `paper_to_zotero.collection_hints` | Notes on each leaf: the key is the path below the root (`Memory & Storage / Storage Systems`), the value says which papers go there. The defaults describe 22 architecture leaves you can copy as a starting taxonomy in Zotero; to file papers your own way, write your own in your config file. Hints merge key by key and appear only next to leaves that exist in your library, so defaults that do not match never show up |
 
 Which skill and script reads which setting: [`ARCHITECTURE.md` §5](ARCHITECTURE.md#5-配置).
 

@@ -62,7 +62,7 @@ python3 scripts/zotero_add.py search "<题目前几个词>"
 python3 scripts/zotero_add.py collections        # 打印分类根下的树，叶子带 key 和说明
 ```
 
-分类根和每个叶子的说明来自配置的 `paper_to_zotero` 段（见 README「配置」）。默认配置 `../_shared/user-config.json` 带一套体系结构分类作参考：根是 `Computer Architecture`，下面 18 个叶子各有一句说明。用户想按自己的方式分类时，在个人配置 `~/.config/arch-reading-skills/user-config.json` 里改：
+分类根和每个叶子的说明来自配置的 `paper_to_zotero` 段（见 README「配置」）。默认配置 `../_shared/user-config.json` 带一套体系结构分类作参考：根是 `Computer Architecture`，下面 22 个叶子各有一句说明。用户想按自己的方式分类时，在个人配置 `~/.config/arch-reading-skills/user-config.json` 里改：
 
 ```json
 "paper_to_zotero": {
@@ -80,8 +80,11 @@ python3 scripts/zotero_add.py collections        # 打印分类根下的树，�
 只放**叶子**分类，父级分类本身通常是空的，用户靠叶子组织。读摘要和引言，按**主要贡献所在的层**判：
 
 - 两个都像时取主贡献那一层：例如提出硬件机制归机制所在分类，只做测量归“刻画 / 测量”类，只做平台归“评测平台”类。
+- 论文面向某种设备或场景（GPU、LLM、chiplet）但贡献是一种通用机制时，按机制归类：GPU 上的 TLB 预取归地址翻译，面向 LLM 的 cache 压缩归 cache，不因为出现 GPU 就归专用计算芯片。
+- 说明里写了“归 …”的，是相邻叶子之间的分界，按它判。
 - 都不像时不要硬塞：列出最接近的两个让用户选，或建议放一个待分类的集合（如 `_Review/Needs Classification`，库里有的话）。
 - 论文若明显也属于分类根之外的某个集合（如按研究课题组织的集合），在汇报里顺带提一句“也可加进 …”，用户点头后再加第二个 `--collection`，不要自己加。
+- 会议 / 期刊论文：库里有按会议届次组织的集合时（如 `_Indexes / Venues / MICRO2025`，用 `collections --root _Indexes` 查），把对应届次作为第二个 `--collection` 一起加上，这一条不用问。没有对应届次的集合时在汇报里提一句，不自己建。
 - 用户第一次用、库里分类结构和说明都很少时，可以建议用户把常用叶子的说明写进 `collection_hints`，但不要替用户改配置文件。
 
 ### 4. 下载 PDF
