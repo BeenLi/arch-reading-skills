@@ -28,7 +28,7 @@ Typical Obsidian output:
 
 ```text
 ObsidianVault/
-├── DailyPapers/YYYY-MM-DD-论文推荐.md
+├── DailyPapers/YYYY-MM-DD-论文推荐.md      # file name is Chinese: "paper recommendations"
 └── PaperNotes/
     ├── Research Topics/.../{MethodName}.md
     ├── _concepts/{concept_type}/{ConceptName}.md
@@ -163,7 +163,7 @@ cat > ~/.config/arch-reading-skills/user-config.json <<'EOF'
     "zotero_storage": "~/Zotero/storage"
   },
   "repo_reader": {
-    "guide_dir": "~/ObsidianVault/002-notes/001 使用指南"
+    "guide_dir": "~/ObsidianVault/002-notes/001 Guides"
   }
 }
 EOF
@@ -201,35 +201,35 @@ Which skill and script reads which setting: [`ARCHITECTURE.md` §5](ARCHITECTURE
 
 ## Workflows
 
-Each section lists what to say to Claude Code, then what happens. The trigger phrases are Chinese; `paper-reader` also responds to English requests such as "read this paper".
+Each section lists what to say to Claude Code, then what happens. Ask in plain English as below; the skills also respond to the Chinese phrasing in [README.zh-CN.md](README.zh-CN.md). Several skills write their notes and documents in Chinese.
 
 ### Daily paper recommendations — `daily-papers`
 
 ```text
-今日论文推荐          # today's recommendations
-过去3天论文推荐        # last 3 days
-过去一周论文推荐       # last week
-跑一下论文笔记         # batch notes for the top picks
+Today's paper recommendations
+Paper recommendations for the last 3 days
+Paper recommendations for the past week
+Run the notes step for today's top picks
 ```
 
 One skill runs three steps:
 
 1. Fetch: DBLP, conference program pages and arXiv, with Semantic Scholar as a fallback; score by keywords and CCF venue tier, drop already-recommended papers, enrich, and write `/tmp/daily_papers_enriched.json`.
-2. Review: write `{DailyPapers}/YYYY-MM-DD-论文推荐.md` (1–2 top picks, up to 3 alternates) and update `.history.json`.
+2. Review: write `{DailyPapers}/YYYY-MM-DD-论文推荐.md` ("paper recommendations"; 1–2 top picks, up to 3 alternates) and update `.history.json`.
 3. Notes (optional): call `paper-reader` for each top pick and link the notes back into the recommendation file.
 
-By default only the first two steps run, so one recommendation doesn't produce a pile of long notes. `跑一下论文抓取 / 点评 / 笔记` runs a single step. Scoring rules, the review triage and the intermediate files are in [`ARCHITECTURE.md` §2](ARCHITECTURE.md#2-每日推荐daily-papers).
+By default only the first two steps run, so one recommendation doesn't produce a pile of long notes. Asking to run just the fetch, review or notes step (for example "Run only the paper fetch step") runs that step alone. Scoring rules, the review triage and the intermediate files are in [`ARCHITECTURE.md` §2](ARCHITECTURE.md#2-每日推荐daily-papers).
 
 ### Reading papers — `paper-reader`
 
 ```text
-读一下这篇论文 https://arxiv.org/abs/2509.24527          # read this paper
-读一下这篇论文 ~/Downloads/paper.pdf
-快速看一下这篇论文 https://arxiv.org/abs/2509.24527      # quick summary
-批判性分析这篇论文 ~/Downloads/paper.pdf                  # critical analysis
-读一下 Zotero item 2487
-读一下 Zotero 里的 vLLM                                   # search Zotero
-批量读一下 Zotero 里 Link & Fabric Integration 分类下的论文  # a whole collection
+Read this paper https://arxiv.org/abs/2509.24527
+Read this paper ~/Downloads/paper.pdf
+Give me a quick summary of https://arxiv.org/abs/2509.24527
+Critically analyze this paper ~/Downloads/paper.pdf
+Read Zotero item 2487
+Read the vLLM paper in Zotero
+Read every paper in the Zotero collection "Link & Fabric Integration"
 ```
 
 Inputs: local PDF, arXiv / DOI / web links, a Zotero item, a Zotero search, or a Zotero collection (the agent calls this skill once per paper).
@@ -243,11 +243,11 @@ Inputs: local PDF, arXiv / DOI / web links, a Zotero item, a Zotero search, or a
 ### Concept library and index pages — `concept-notes`
 
 ```text
-生成概念 KV Cache      # create a concept note
-补全缺失的概念         # fill in missing concepts
-重新生成概念笔记       # rewrite concept notes with the current template
-检查概念长度           # check concept length
-更新索引               # refresh index pages
+Create a concept note for KV Cache
+Fill in the missing concepts
+Regenerate the concept notes with the current template
+Check concept note length
+Refresh the index pages
 ```
 
 Concept rules and scripts live only here: the template in [`skills/concept-notes/assets/concept-note-template.md`](skills/concept-notes/assets/concept-note-template.md), the classification rules in [`skills/concept-notes/references/concept-categories.md`](skills/concept-notes/references/concept-categories.md), and the scan / rewrite / length-check scripts in `skills/concept-notes/scripts/`.
@@ -273,7 +273,7 @@ The scanner ignores `_concepts/`, `_inbox/`, `_index_*.md` and links between pap
 ### Adding papers to Zotero — `paper-to-zotero`
 
 ```text
-把 https://arxiv.org/abs/2405.10170 加到 Zotero
+Add https://arxiv.org/abs/2405.10170 to Zotero
 ```
 
 Fetches metadata (Crossref / arXiv), checks for duplicates, picks a leaf collection from the abstract (under `paper_to_zotero.collection_root`, guided by `collection_hints`), downloads the PDF (arXiv → open access → publisher), and creates the item with the PDF attached through the Zotero 10 local API. With no PDF it stops before creating anything. Afterwards it asks once whether to read the paper with `paper-reader`.
@@ -281,7 +281,7 @@ Fetches metadata (Crossref / arXiv), checks for duplicates, picks a leaf collect
 ### Explainer documents — `kepu-research-doc`
 
 ```text
-写一份科普调研文档：DPU 的来由与软硬件架构
+Write an explainer document on why DPUs exist and how their hardware and software are built
 ```
 
 Turns a topic and reference material into a Chinese Markdown + PDF document: conclusion and axes first, a glossary, one section per axis, "what each thing was originally built for", and how they combine; plus a cover image, a short promo blurb and a private notes file kept apart from the public text. The cover is generated by `scripts/make_cover.py` + `scripts/export_cover.py` (Playwright + Chromium); the style spec is `references/COVER-STYLE.md` and samples are in `assets/`.
@@ -289,7 +289,7 @@ Turns a topic and reference material into a Chinese Markdown + PDF document: con
 ### Reading books — `book-reader`
 
 ```text
-帮我读这本书 ~/Downloads/book.epub    # read this book
+Read this book ~/Downloads/book.epub
 ```
 
 Extracts PDF / EPUB / MOBI / TXT by page or chapter, distils knowledge points in batches, and writes reading notes with a mind map of the whole book.
@@ -297,8 +297,8 @@ Extracts PDF / EPUB / MOBI / TXT by page or chapter, distils knowledge points in
 ### Reading code repositories — `repo-reader`
 
 ```text
-读一下这个仓库 https://github.com/vllm-project/vllm     # read this repository
-给 ~/hardware-project/tiny-gpu 写架构和使用文档          # write an architecture and usage guide
+Read this repository https://github.com/vllm-project/vllm
+Write an architecture and usage guide for ~/hardware-project/tiny-gpu
 ```
 
 Static source analysis only (it never runs the target repository's scripts, tests or builds). It writes a fixed 12-section architecture and usage guide in which every claim traces back to a source file.
@@ -310,9 +310,9 @@ Static source analysis only (it never runs the target repository's scripts, test
 ### Learning a repository step by step — `repo-learning-path`
 
 ```text
-我刚 clone 了 tiny-gpu，想系统地吃透这个仓库    # learn this repository systematically
-帮这个项目建一条学习路线                      # build a learning roadmap for this project
-继续写下一篇精读                              # continue with the next deep-read note
+I just cloned tiny-gpu and want to learn it systematically
+Build a learning roadmap for this project
+Continue with the next deep-read note
 ```
 
 Works in four gates and stops for your answer at the end of each: survey the repository and ask about your background, goal and time; propose a staged roadmap in the chat; write it into `docs/learning/README.md` with a framework overview per stage, breaking only the nearest stage into one todo per note; then write the deep-read notes one at a time. Each note answers one question, ties every claim to a line-anchored relative link, has at least one figure (the repository's own or official figures first, otherwise drawn with `verilog-diagram` for hardware and diagram-design for software, falling back to drawio-skill) and ends with a dated conclusion; the README checklist and the stage overview are updated after every note. When `docs/learning/README.md` already exists it resumes from the first unchecked item.
@@ -324,9 +324,9 @@ Works in four gates and stops for your answer at the end of each: survey the rep
 ### Hardware diagrams — `verilog-diagram`
 
 ```text
-把这个 module 画成架构图 rtl/dcache_pipe.v     # architecture diagram, paper-figure style
-画出 load_pipe.v 的状态机                      # FSM diagram
-根据这篇论文画架构图                           # from a paper or a description
+Draw rtl/dcache_pipe.v as a paper-style architecture diagram
+Draw the state machine in load_pipe.v
+Draw an architecture diagram from this paper
 ```
 
 Four views: a paper-style architecture diagram (default; the agent reads the code and writes a layout description, a script draws it), a gate-level block diagram from the Yosys netlist, an FSM diagram, and a control-structure diagram. Output is an editable `.drawio` file, plus PNG / SVG when a draw.io exporter is available; on a headless Linux server without root, `skills/verilog-diagram/scripts/install-drawio-linux.sh` sets one up.
@@ -334,7 +334,7 @@ Four views: a paper-style architecture diagram (default; the agent reads the cod
 ### Image generation — `gpt-image-bridge`
 
 ```text
-画一张这个系统的示意图
+Generate an illustration of this system
 ```
 
 Calls GPT Image through the [`codex` CLI](https://github.com/openai/codex) with your ChatGPT login, no API key. Every image uses ChatGPT quota and takes minutes, so the agent lists the planned images and waits for a yes first. `verilog-diagram` uses it, when installed, for an optional layout sketch. Imported from [BeenLi/gpt-image-bridge](https://github.com/BeenLi/gpt-image-bridge), a fork of [oakplank/gpt-image-bridge](https://github.com/oakplank/gpt-image-bridge) (MIT).
