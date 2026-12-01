@@ -278,6 +278,8 @@ python3 skills/_shared/scripts/generate_paper_mocs.py
 
 取元数据（Crossref / arXiv）→ 查重 → 按摘要判定放进哪个叶子分类（在 `paper_to_zotero.collection_root` 下挑，参考 `collection_hints` 的说明） → 下载 PDF（arXiv → 开放获取 → 出版社）→ 经 Zotero 10 本地 API 建条目并挂上 PDF。拿不到 PDF 就停下，不建条目。入库后问一次要不要用 `paper-reader` 精读。
 
+反方向也接上了：对 `paper-reader` 说“读一下这篇 + 链接 / DOI / 题目”时，它先查 Zotero，不在库里就先调用本 skill 入库（跳过上面那一问），再把笔记存到对应分类目录；入库没成功时停下来说明原因，等你处理后再读。
+
 ### 科普调研文档 — `kepu-research-doc`
 
 ```text

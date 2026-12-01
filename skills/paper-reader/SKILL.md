@@ -38,7 +38,7 @@ description: |
 | 输入方式 | 示例 | 处理方法 |
 |----------|------|----------|
 | PDF 路径 | `/path/to/paper.pdf` | 直接 Read |
-| arXiv 链接 | `https://arxiv.org/abs/xxxx` | WebFetch |
+| arXiv 链接 / ID、DOI、出版社链接、只有题目 | `https://arxiv.org/abs/xxxx`、`10.1145/...` | 先按下面「不在 Zotero 时先入库」处理，再读 |
 | Zotero item | "读一下 Zotero item 2487" | `scripts/zotero_helper.py resolve --item-id 2487` |
 | Zotero 搜索 | "读一下 Zotero 里的 EBPC" | `scripts/zotero_helper.py resolve --query "EBPC"` → 多候选时让用户选 item |
 | Zotero collection | "批量读 Zotero collection \"Link & Fabric Integration\"" | `scripts/zotero_helper.py resolve --collection "Link & Fabric Integration" --recursive` |
@@ -46,9 +46,20 @@ description: |
 
 无 PDF 时优先：`arXiv HTML > arXiv PDF > DOI > WebSearch 标题`。
 
+### 不在 Zotero 时先入库
+
+用户给的是链接、DOI、arXiv ID 或题目（不是 Zotero item，也不是本地 PDF 路径）时，读之前先确认论文在不在 Zotero：
+
+1. 用 `scripts/zotero_helper.py resolve --query "<题目或系统名>"` 查；题目查不到时再用 arXiv ID 或 DOI 查一次。
+2. **已在 Zotero**：直接用这个 item 的 PDF、元数据和 collection 路径往下读，不重复入库。
+3. **不在 Zotero**：先调用 `paper-to-zotero` skill 走完它的第 1–5 步（取元数据、查重、判定叶子分类、下载 PDF、入库）。用户已经说了要读，所以跳过它第 6 步“要不要精读”的询问。入库成功后重新 `resolve` 拿到 `item_id` 和 collection 路径，再开始读；笔记按第 4 节直接存到 `{NOTES_PATH}/{collection 路径}/`，不经过 `_inbox/`。
+4. **入库没成功**（Zotero 没开或本地 API 没启用、分类根不存在、所有来源都下载不到 PDF）：**停下来等用户处理，不开始读，也不写笔记。** 不要绕过 `paper-to-zotero` 的规则硬建条目，也不要自己改成读网页版存 `_inbox/`。告诉用户卡在哪一步、试过什么、怎么处理（打开 Zotero 并启用本地 API；按 `paper-to-zotero` 第 3 步的三种办法配置分类根；给一个本地 PDF 路径）。用户处理完再从第 1 步接着走；只有用户明确说“不入库，直接读”时，才从网上取正文并把笔记存到 `_inbox/`。
+
+不适用的情况：`daily-papers` 的批量笔记步骤不自动入库（一次可能几十篇），仍按原来的方式读并存到 `_inbox/` 或它自己规定的位置；用户明确说“不用入库”“只读不存 Zotero”时也跳过，直接读并存到 `_inbox/`。
+
 ### Zotero 读取规则
 
-- Zotero 默认只读，只用来解析论文来源、PDF、元数据和 collection 路径。
+- Zotero 默认只读，只用来解析论文来源、PDF、元数据和 collection 路径。唯一的例外是上面「不在 Zotero 时先入库」：新建条目由 `paper-to-zotero` 完成，本 skill 自己不写。
 - 单篇搜索返回多个候选 item 时，列出 `item_id / title / year / venue / collection_paths`，让用户选择。
 - 单篇 item 位于多个 collection 时，让用户选择本次保存使用的 `selected_collection_path`。
 - 批量从 collection 进入时，使用 helper 返回的 `source_collection_path`；递归父 collection 时，优先使用 item 在该 subtree 下最具体的 child collection。
@@ -158,6 +169,7 @@ python3 scripts/check_note_links.py "<笔记路径>" "<新建的概念笔记路�
 
 ## 7. 完成后自检
 
+- 输入是链接 / DOI / 题目时，是否先查了 Zotero？不在库里时是否先走 `paper-to-zotero` 入库，笔记存到了 collection 路径？入库没成功时是否停下来说明原因并等用户处理，而不是自己改读网页版存 `_inbox/`？
 - 所有 Figure 都在笔记中？
 - 所有公式都在笔记中？
 - 所有 Table 完整保留？

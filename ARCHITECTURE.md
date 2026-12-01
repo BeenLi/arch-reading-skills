@@ -16,7 +16,7 @@
 | `paper-reader` | 读一篇论文，按论文模板写笔记 | `PaperNotes/**/{MethodName}.md` |
 | `concept-notes` | 概念的唯一归属：分类、模板、生成、重写、自检；刷新目录页 | `PaperNotes/_concepts/{concept_type}/*.md`、`_index_*.md` |
 | `verilog-diagram` | 把 Verilog / 论文画成可编辑的 draw.io 图；也是 `_shared/references/diagram-rules.md` 里流水线分级架构图那条路线 | `.drawio` + PNG / SVG |
-| `paper-to-zotero` | 题目 / DOI / 链接 → Zotero 条目（带 PDF、放进叶子分类），经 Zotero 10 本地 API 写入；入库后可接 paper-reader | Zotero 条目 |
+| `paper-to-zotero` | 题目 / DOI / 链接 → Zotero 条目（带 PDF、放进叶子分类），经 Zotero 10 本地 API 写入；入库后可接 paper-reader；paper-reader 读链接 / DOI 时若论文不在库里也会先调它入库 | Zotero 条目 |
 | `kepu-research-doc` | 中文科普 / 调研文档（坐标轴、术语速查、配图、封面、宣传简介、私人映射） | `<主题>.md` + PDF |
 | `gpt-image-bridge` | 经 `codex` CLI 调 GPT Image 生成图片，生成前逐张征得同意；verilog-diagram 的可选构图草图来自它 | PNG |
 | `_shared`（不是 skill） | 共享配置、目录页生成、转义检查、venue 标签、画图规则 | — |

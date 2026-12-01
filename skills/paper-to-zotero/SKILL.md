@@ -7,7 +7,7 @@ description: "Use when the user gives a paper title, DOI, arXiv ID or link and w
 
 把一篇论文从“题目 / DOI / 链接”变成 Zotero 里一条带 PDF、放在正确分类下的条目。所有写入都走 Zotero 10 的本地 API（`http://localhost:23119/api`），不碰 `zotero.sqlite`，Zotero 界面立刻看到，照常同步。
 
-**铁律**：没拿到 PDF 就不建条目，停下来等用户；入库成功后只问一次要不要精读，不自动开始精读。
+**铁律**：没拿到 PDF 就不建条目，停下来等用户；入库成功后只问一次要不要精读，不自动开始精读（由 `paper-reader` 调用时除外，见第 6 步）。
 
 ## 前提
 
@@ -111,6 +111,8 @@ python3 scripts/zotero_add.py add --meta meta.json --pdf "<pdf 路径>" --collec
 
 入库成功后问一句：“要不要用 paper-reader 精读这篇？”用户同意就调用本仓库的 `paper-reader` skill（带 Zotero 集成），入口写成“读一下 Zotero 里的 <题目>”，它会按 Zotero 分类路径把笔记存到 `PaperNotes/<分类路径>/`。用户没回或说不用，就到此结束。
 
+由 `paper-reader` 调用时（用户说的是“读一下这篇 + 链接 / DOI”，论文不在库里）跳过这一问：做完第 5 步把 `item created` 的 key 和分类路径交还给 `paper-reader`，由它接着读。第 4 步下载不到 PDF 时照样停下、不建条目，把原因交还给 `paper-reader`，它同样停下来等用户处理，不会自己改读网页版。
+
 ## 常见错误
 
 - 分类根不存在时自己换个分类继续 → 应该停下，把原因和配置方法告诉用户。
@@ -120,4 +122,4 @@ python3 scripts/zotero_add.py add --meta meta.json --pdf "<pdf 路径>" --collec
 - 下载到的是 HTML 登录页当成 PDF 传上去 → 验证 `%PDF-` 头和大小。
 - 不查重直接建 → 库里出现重复条目。
 - 摘要没填 → 分类判断没有依据，paper-reader 也少了信息。
-- 用户还没说“精读”就开始跑 paper-reader → 只问一次，等回答。
+- 用户还没说“精读”就开始跑 paper-reader → 只问一次，等回答（用户一开始说的就是“读”、由 `paper-reader` 调进来的不算）。
