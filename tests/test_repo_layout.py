@@ -84,7 +84,7 @@ class RepoLayoutTests(unittest.TestCase):
         """npx 单独安装后没有 ../_shared 和兄弟 skill；带副本的 skill 只能引用自己 _shared/ 下存在的文件。"""
         shared_ref = re.compile(r"_shared/[\w./-]+\.(?:md|py|json)")
         offenders = []
-        for name in ("paper-reader", "concept-notes", "daily-papers", "repo-reader", "book-reader"):
+        for name in ("paper-reader", "concept-notes", "daily-papers", "repo-reader", "book-reader", "chip-product-doc"):
             skill = SKILLS / name
             for md in skill.rglob("*.md"):
                 if "_shared" in md.relative_to(skill).parts:

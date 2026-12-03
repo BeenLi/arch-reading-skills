@@ -17,7 +17,8 @@
 | `concept-notes` | 概念的唯一归属：分类、模板、生成、重写、自检；刷新目录页 | `PaperNotes/_concepts/{concept_type}/*.md`、`_index_*.md` |
 | `verilog-diagram` | 把 Verilog / 论文画成可编辑的 draw.io 图；也是 `_shared/references/diagram-rules.md` 里流水线分级架构图那条路线 | `.drawio` + PNG / SVG |
 | `paper-to-zotero` | 题目 / DOI / 链接 → Zotero 条目（带 PDF、放进叶子分类），经 Zotero 10 本地 API 写入；入库后可接 paper-reader；paper-reader 读链接 / DOI 时若论文不在库里也会先调它入库 | Zotero 条目 |
-| `kepu-research-doc` | 中文科普 / 调研文档（坐标轴、术语速查、配图、封面、宣传简介、私人映射） | `<主题>.md` + PDF |
+| `arch-concept-doc` | 知识线：中文科普 / 调研文档（坐标轴、术语速查、配图、封面、宣传简介、私人映射）；两条线共用规范的源 | `<主题>.md` + PDF |
+| `chip-product-doc` | 产品线：用体系结构视角讲商用芯片，多种形态（代际演进、单芯片拆解、编程模型、性能评测、数据流分析，可扩展），统一规格口径，出系列封面；共用规范从知识线复制 | `<主题>.md` + PDF |
 | `gpt-image-bridge` | 经 `codex` CLI 调 GPT Image 生成图片，生成前逐张征得同意；verilog-diagram 的可选构图草图来自它 | PNG |
 | `_shared`（不是 skill） | 共享配置、目录页生成、转义检查、venue 标签、画图规则 | — |
 
@@ -316,7 +317,7 @@ python3 skills/daily-papers/scripts/download_note_images.py "<笔记>"
 
 `npx skills add` 只复制单个 skill 文件夹，`_shared` 不会跟着装；仓库里也不能放指向 `_shared` 的软链接，因为 skills CLI 按 skill 文件夹的 git tree hash 判断是否更新，只改 `_shared` 时被链接方的 hash 不变，`npx skills update` 永远不会触发。所以：
 
-- `skills/_shared` 是唯一源，没有 SKILL.md。`scripts/sync_shared.py` 把它（外加 `concept-notes/references/concept-categories.md`）复制进 `skills/{paper-reader,concept-notes,daily-papers}/_shared/`；`repo-reader` 只带 `md_escape_check.py` 和 `mermaid-rules.md`，`book-reader` 只带 `mermaid-rules.md`，`paper-to-zotero` 只带 `user_config.py` 和 `user-config.json`，`verilog-diagram`、`gpt-image-bridge`、`kepu-research-doc`、`repo-learning-path` 不用 `_shared`。副本提交进 git，不手改。
+- `skills/_shared` 是唯一源，没有 SKILL.md。`scripts/sync_shared.py` 把它（外加 `concept-notes/references/concept-categories.md`）复制进 `skills/{paper-reader,concept-notes,daily-papers}/_shared/`；`repo-reader` 只带 `md_escape_check.py` 和 `mermaid-rules.md`，`book-reader` 只带 `mermaid-rules.md`，`paper-to-zotero` 只带 `user_config.py` 和 `user-config.json`，`chip-product-doc` 不带 `skills/_shared`，只带从 `arch-concept-doc` 复制的 `explainer-common.md`、`blurb-example.md`、`check_refs.py`、`export_cover.py`、`make_dd_example.py`（`.py` 进 `_shared/scripts/`，其余进 `_shared/references/`），`verilog-diagram`、`gpt-image-bridge`、`arch-concept-doc`、`repo-learning-path` 不用 `_shared`。副本提交进 git，不手改。
 - 带副本的 skill 的文档只写 skill 目录内的相对路径 `_shared/…`，不写 `../_shared` 或兄弟 skill 的路径；`test_vendored_skills_reference_only_their_own_shared_copy` 检查这一点。
 - 脚本源优先：`_find_shared_scripts()` 发现 `parents[3]/scripts/sync_shared.py` 存在（即在仓库或 plugin 缓存的整仓副本里）时用 `skills/_shared/scripts`，否则用自己的 `_shared/scripts` 副本。clone 下改 `skills/_shared` 立即生效；agent 按 SKILL.md 直接运行的 `_shared/scripts/*.py` 仍是副本，改完要跑一次 sync。
 - 防漂移：`.githooks/pre-commit`（`git config core.hooksPath .githooks` 启用）和 `.github/workflows/test.yml` 都跑 `sync_shared.py --check`，`tests/test_sync_shared.py` 也跑。
@@ -344,7 +345,7 @@ python3 -m pytest tests/ -q
 | `tests/test_paper_to_zotero.py` | paper-to-zotero 的分类树与叶子说明、查重输出的分类路径和 PDF 路径 |
 | `tests/test_repo_reader_check_doc.py`、`tests/test_repo_reader_repo_facts.py` | repo-reader 的 12 节契约检查、仓库事实采集 |
 | `tests/test_repo_learning_path_check_links.py` | repo-learning-path 的链接检查：相对链接和图片存在、`#L` 行号不越界、代码块里的链接不算 |
-| `tests/test_kepu_check_refs.py` | kepu-research-doc 的引用检查：裸“参考 N”、指向不存在的锚点、链接文字和目标编号不一致、条目缺锚点 |
+| `tests/test_arch_concept_check_refs.py` | arch-concept-doc 的引用检查：裸“参考 N”、指向不存在的锚点、链接文字和目标编号不一致、条目缺锚点 |
 | `tests/test_user_config.py` | 配置叠加顺序、`ARCH_READING_CONFIG` 的互斥规则 |
 
 ## 附录：Obsidian 硬链接

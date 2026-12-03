@@ -16,7 +16,8 @@ https://github.com/user-attachments/assets/1abe137d-5dd1-46b5-b766-40f239380d6c
 | `paper-to-zotero` | 给论文题目、DOI、arXiv ID 或链接，经 Zotero 10 本地 API 建条目、挂 PDF、放进正确的叶子分类 |
 | `concept-notes` | 概念库的唯一归属：生成 / 重写概念笔记，刷新论文与概念目录页 |
 | `book-reader` | 读整本书，输出带全书思维导图的读书笔记 |
-| `kepu-research-doc` | 写带配图的中文科普 / 调研文档，把一个说法很乱的主题拆成几条独立的坐标轴 |
+| `arch-concept-doc` | 知识线：写带配图的中文科普 / 调研文档，把一个说法很乱的主题拆成几条独立的坐标轴 |
+| `chip-product-doc` | 产品线：一代一代拆一个商用芯片家族，讲每一代被什么卡住、晶体管押在哪里、放弃了什么，并出系列封面 |
 | `repo-reader` | 读一个代码仓库，写出可回溯到源码的架构和使用文档 |
 | `repo-learning-path` | 按你的背景和目标给 clone 下来的仓库排一条循序渐进的学习路线，再逐篇写图文并茂、`文件:行号` 可点击的精读笔记；每一关都先和你确认 |
 | `verilog-diagram` | 把 Verilog / SystemVerilog（或论文、描述）画成可编辑的 draw.io 架构图、框图、状态机和控制结构图 |
@@ -78,7 +79,7 @@ npx skills add BeenLi/arch-reading-skills -g -a claude-code
 # 3. git clone + 软链接，适合开发：仓库里的改动立即生效
 git clone https://github.com/BeenLi/arch-reading-skills.git && cd arch-reading-skills
 mkdir -p ~/.claude/skills
-for d in paper-reader concept-notes daily-papers paper-to-zotero book-reader repo-reader repo-learning-path kepu-research-doc verilog-diagram gpt-image-bridge; do
+for d in paper-reader concept-notes daily-papers paper-to-zotero book-reader repo-reader repo-learning-path arch-concept-doc chip-product-doc verilog-diagram gpt-image-bridge; do
   ln -sfn "$PWD/skills/$d" "$HOME/.claude/skills/$d"
 done
 ```
@@ -280,13 +281,25 @@ python3 skills/_shared/scripts/generate_paper_mocs.py
 
 反方向也接上了：对 `paper-reader` 说“读一下这篇 + 链接 / DOI / 题目”时，它先查 Zotero，不在库里就先调用本 skill 入库（跳过上面那一问），再把笔记存到对应分类目录；入库没成功时停下来说明原因，等你处理后再读。
 
-### 科普调研文档 — `kepu-research-doc`
+### 科普调研文档（知识线）— `arch-concept-doc`
+
+原名 `kepu-research-doc`。用软链接安装过的，删掉旧的 `~/.claude/skills/kepu-research-doc` 链接，再跑一遍安装一节里的软链接循环。
 
 ```text
 写一份科普调研文档：DPU 的来由与软硬件架构
 ```
 
 把主题和参考资料写成中文 Markdown + PDF：先给结论和坐标轴，再给术语速查，每条轴一节，讲每个对象“原本是干什么的”和怎么组合使用；另出封面图、宣传简介，以及和公开正文分开的私人映射文档。封面由 `scripts/make_cover.py` + `scripts/export_cover.py` 生成（需要 Playwright + Chromium），规范在 `references/COVER-STYLE.md`，样例在 `assets/`。
+
+这是**知识线**（单讲一个机制）。两条线共用的规范（隐私边界、调研、写作与引用、图、表格、PDF 排版、按批注修订、标题推荐、宣传简介、共用自查）在 `references/explainer-common.md`。
+
+### 芯片产品线 — `chip-product-doc`
+
+```text
+写一份产品线文档：数据中心 GPU 计算卡的演进，NVIDIA 对比 AMD，主角 H100
+```
+
+**产品线**，目前五种写法（详见 `references/shapes.md`，以后遇到新写法再往里加）：*演进型*一个家族跨多代，只深写转折点；*单芯片型*拿一款芯片逐块拆，再把一次运算从头走一遍；*编程模型型*把程序员看到的抽象（执行层次、内存空间、同步与内存序、专用单元指令）对到硬件上，追问哪些暴露、哪些藏起来、为什么；*性能评测型*先用结构预测，再汇总逆向和表征论文、技术博客里的数据多方印证（不要求自己实测），最后解释差距；*数据流型*把一个负载写成循环嵌套，映射到芯片的存储层次和计算阵列上，算每一级的搬运量和算术强度，看瓶颈在哪、怎么随参数移动。不管哪种，都是拿一个商用芯片家族，把每一代当成设计者对当年那道题的答案：卡住它的是哪条约束（工艺、功耗、内存带宽、封装、软件生态），晶体管押在了哪里，放弃了什么，又把什么问题留给了下一代；两家对同一道题答案不同时，追问为什么不同。必需的图是双泳道时间轴、示意版图和一张比值图（如每字节带宽对应的算力随代际的变化）；规格数字统一口径（稠密峰值、注明精度、注明按 die / 封装 / 卡统计）。知识线已经讲透的机制只回指，不重讲。两个模板只固定少数部分：稿子模板 `assets/article-template.md` 只固定开头（结论、取舍总表、总览图、术语速查）和结尾（留给下一代的题、延伸阅读、参考、数字口径说明），中间交给 agent 按题目组织；系列封面（系列名和期号固定；带编号说明的示意图可以用现成的 GPU 版图，也可以用方块自由拼；产品时间轴可省略）由 `scripts/make_cover.py` 生成，规范在 `references/COVER-STYLE.md`。共用的规范和脚本由 `scripts/sync_shared.py` 从 `arch-concept-doc` 复制进 `_shared/`。
 
 ### 读书 — `book-reader`
 
@@ -350,7 +363,8 @@ skills/
 ├── paper-reader/          # 单篇论文阅读与 Zotero 集成；scripts/ references/ assets/
 ├── concept-notes/         # 概念的唯一归属：assets/ 概念笔记模板；references/ 分类规则；scripts/ 扫描、重写、长度自检；也负责刷新目录页
 ├── book-reader/           # 整本书读书笔记与全书思维导图（MIT, Tao Jiang）
-├── kepu-research-doc/     # 带配图、封面和宣传简介的中文科普 / 调研文档；scripts/ 封面与示意图生成、PNG 导出、引用跳转检查；references/ 封面规范；assets/ 样例
+├── arch-concept-doc/     # 知识线：带配图、封面和宣传简介的中文科普 / 调研文档；scripts/ 封面与示意图生成、PNG 导出、引用跳转检查；references/ 封面规范、两条线共用规范；assets/ 样例
+├── chip-product-doc/      # 产品线：讲商用芯片（演进、单芯片、编程模型、性能评测、数据流）；scripts/ 系列封面生成；references/ 封面规范、文章形态；assets/ 第一期样例；_shared/ 从 arch-concept-doc 复制的副本
 ├── repo-reader/           # 代码仓库 → 架构和使用文档；scripts/ 仓库事实采集、文档校验；references/ 12 节契约
 ├── repo-learning-path/    # 代码仓库 → 分阶段学习路线与精读笔记；references/ 文档模板；scripts/ 链接检查
 ├── verilog-diagram/       # Verilog / 论文 → draw.io 图；scripts/ 生成器、导出器、Linux draw.io 安装脚本；examples/ 样例
