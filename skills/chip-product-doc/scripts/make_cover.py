@@ -276,7 +276,7 @@ def build(c):
     for i, (tag, text) in enumerate(c["topics"]):
         yy = ty + i * 36
         o.append(t(M, yy, tag, 14, SOFT, MONO, 600, extra=' letter-spacing="0.12em"'))
-        o.append(t(M + 108, yy, text, 22, INK, SANS, 500))
+        o.append(t(M + 128, yy, text, 22, INK, SANS, 500))
     # 页脚落在底部 96px 安全边距线上
     o.append(t(M, H - M, c["meta"], 14, SOFT, MONO, 400, extra=' letter-spacing="0.08em"'))
     o.append(t(W - M, H - M, s.get("handle", ""), 14, SOFT, MONO, 400, "end", ' letter-spacing="0.08em"'))
