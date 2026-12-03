@@ -18,7 +18,7 @@
 | `verilog-diagram` | 把 Verilog / 论文画成可编辑的 draw.io 图；也是 `_shared/references/diagram-rules.md` 里流水线分级架构图那条路线 | `.drawio` + PNG / SVG |
 | `paper-to-zotero` | 题目 / DOI / 链接 → Zotero 条目（带 PDF、放进叶子分类），经 Zotero 10 本地 API 写入；入库后可接 paper-reader；paper-reader 读链接 / DOI 时若论文不在库里也会先调它入库 | Zotero 条目 |
 | `arch-concept-doc` | 知识线：中文科普 / 调研文档（坐标轴、术语速查、配图、封面、宣传简介、私人映射）；两条线共用规范的源 | `<主题>.md` + PDF |
-| `chip-product-doc` | 产品线：用体系结构视角讲商用芯片，四种形态（代际演进、单芯片拆解、编程模型、性能评测），统一规格口径，出系列封面；共用规范从知识线复制 | `<主题>.md` + PDF |
+| `chip-product-doc` | 产品线：用体系结构视角讲商用芯片，多种形态（代际演进、单芯片拆解、编程模型、性能评测、数据流分析，可扩展），统一规格口径，出系列封面；共用规范从知识线复制 | `<主题>.md` + PDF |
 | `gpt-image-bridge` | 经 `codex` CLI 调 GPT Image 生成图片，生成前逐张征得同意；verilog-diagram 的可选构图草图来自它 | PNG |
 | `_shared`（不是 skill） | 共享配置、目录页生成、转义检查、venue 标签、画图规则 | — |
 
