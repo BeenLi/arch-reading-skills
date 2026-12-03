@@ -1,6 +1,6 @@
 ---
-name: "kepu-research-doc"
-description: "体系结构知识线：根据用户给的主题和参考资料，写一份带配图、表格精排的中文科普/调研文档（拆坐标轴、各自原本用途、组合使用）。拆解某个商用芯片家族的代际演进与取舍时用 chip-lineage-doc。"
+name: "arch-concept-doc"
+description: "体系结构知识线：根据用户给的主题和参考资料，写一份带配图、表格精排的中文科普/调研文档（拆坐标轴、各自原本用途、组合使用）。拆解商用芯片（单款细讲或一个家族的代际演进）时用 chip-product-doc。"
 ---
 
 # 科普 / 调研文档（知识线）
@@ -9,7 +9,7 @@ description: "体系结构知识线：根据用户给的主题和参考资料，
 
 适用领域：计算机 / 集成电路 / 大模型基础设施、金融投资、也可以是生活话题。读者是聪明的外行或相邻领域的工程师。
 
-**两条线**：本 skill 是**知识线**，讲一个概念/机制本身（DPU、互联协议、内存层次、缓存一致性）。**产品线**是另一个 skill `chip-lineage-doc`：拿一个商用芯片家族（如 GPU 计算卡），一代一代讲它怎么取舍、为什么这样演进。用户要讲的是“某类产品怎么一代代变过来”，就换用 `chip-lineage-doc`；产品线文章会回指知识线已发表的文章。
+**两条线**：本 skill 是**知识线**，讲一个概念/机制本身（DPU、互联协议、内存层次、缓存一致性）。**产品线**是另一个 skill `chip-product-doc`：拿一个商用芯片家族（如 GPU 计算卡），一代一代讲它怎么取舍、为什么这样演进。用户要讲的是“某类产品怎么一代代变过来”，就换用 `chip-product-doc`；产品线文章会回指知识线已发表的文章。
 
 **共用规范**：隐私边界、调研、写作与引用、图、表格、排版与 PDF、按批注修订、标题推荐、宣传简介、共用自查，都在 `references/explainer-common.md`（下文写作“共用规范 A–J”）。开工前先读它；本文件只写知识线自己的骨架、封面和专属自查。
 
@@ -59,7 +59,7 @@ description: "体系结构知识线：根据用户给的主题和参考资料，
 
 ## 3. 封面图与固定视觉风格
 
-每份文档都要一张封面，风格固定，**换主题只换内容和母题，不换版式**。母题有同心圆（rings，默认）、台阶（stairs）、时间轴（timeline）三种，按主题的形状选（见 `COVER-STYLE.md`“母题”一节），不要硬套同心圆。规范和生成器都在本 skill 目录里：`references/COVER-STYLE.md`（规范）、`scripts/make_cover.py`（cover.json → cover.html）、`scripts/export_cover.py`（HTML → PNG），样板是 `assets/cover-example/cover.png` 和同目录的 `cover.json`。开工前先读 `COVER-STYLE.md`；若与下面的摘要不一致，以该文件为准。下面的命令都在 skill 目录下运行（`~/.claude/skills/kepu-research-doc/`）。
+每份文档都要一张封面，风格固定，**换主题只换内容和母题，不换版式**。母题有同心圆（rings，默认）、台阶（stairs）、时间轴（timeline）三种，按主题的形状选（见 `COVER-STYLE.md`“母题”一节），不要硬套同心圆。规范和生成器都在本 skill 目录里：`references/COVER-STYLE.md`（规范）、`scripts/make_cover.py`（cover.json → cover.html）、`scripts/export_cover.py`（HTML → PNG），样板是 `assets/cover-example/cover.png` 和同目录的 `cover.json`。开工前先读 `COVER-STYLE.md`；若与下面的摘要不一致，以该文件为准。下面的命令都在 skill 目录下运行（`~/.claude/skills/arch-concept-doc/`）。
 
 生成：
 ```bash

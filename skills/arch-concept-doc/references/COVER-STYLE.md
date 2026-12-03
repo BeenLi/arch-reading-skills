@@ -1,6 +1,6 @@
 # 科普调研文档：封面与配图的固定风格
 
-第一份样板是 `assets/cover-example/cover.png`（《看懂 DPU》，2026-10-24），它的 `cover.json` 在同目录。本文路径都相对 skill 目录 `kepu-research-doc/`。之后每份科普调研文档的封面和示意图都按这里的规定来做。
+第一份样板是 `assets/cover-example/cover.png`（《看懂 DPU》，2026-10-24），它的 `cover.json` 在同目录。本文路径都相对 skill 目录 `arch-concept-doc/`。之后每份科普调研文档的封面和示意图都按这里的规定来做。
 
 ## 生成方式
 

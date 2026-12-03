@@ -1,6 +1,6 @@
 # 产品线系列封面
 
-样板是 `assets/cover-example/cover.png`（第一期：GPU 计算卡，2026-12-03），它的 `cover.json` 在同目录。本文路径都相对 skill 目录 `chip-lineage-doc/`。
+样板是 `assets/cover-example/cover.png`（第一期：GPU 计算卡，2026-12-03），它的 `cover.json` 在同目录。本文路径都相对 skill 目录 `chip-product-doc/`。
 
 配色、字体、安全边距和“不放数字统计”都和知识线一致。产品线在此之上加了**系列识别**：每期版式、位置、字号都不变，只换内容。
 
@@ -18,7 +18,7 @@ python3 _shared/scripts/export_cover.py <slug>/figs/cover/cover.html   # 1242×1
 1. **顶栏**：左边黑色竖条 + 系列名（粗衬线）+ 英文副标（如 `ARCH × PRODUCT`），右边 `ISSUE` 小字和期号 `No.NN`，下面一条粗黑线。
 2. **标题区**：eyebrow（本期英文关键词）→ 1–2 行标题 → 橙色短横 → 1–2 行副标题。
 3. **LINE A 体系结构线**：点阵纸上的示意版图，用 ①–④ 标出本期要讲的结构，右侧每处一句问题。
-4. **LINE B 产品线**：一到两条产品时间轴。本期主角是 accent 实心点，未出货的是虚线圈。
+4. **LINE B 产品线**：一到两条产品时间轴。本期主角是 accent 实心点，未出货的是虚线圈。演进型用两条泳道（每家一条）；单芯片型只用一条，画这款芯片前后各一两代，它自己是主角，型号标签上下交错排开。
 5. **这期要讲什么**：ARCH / PRODUCT / WHY 三行问题。
 6. **页脚**：左边“系列 · 第 NN 期 · 主题”，右边账号。
 

@@ -1,8 +1,8 @@
 # 中文科普文档：两条线共用的写作规范
 
-本文件是 `kepu-research-doc`（体系结构知识线）和 `chip-lineage-doc`（芯片产品线）共用的规范：隐私边界、调研、写作与引用、图、表格、排版、按批注修订、标题推荐、宣传简介、共用自查。两条线的差别只在“文章骨架”和“封面”，各写在自己的 SKILL.md 里。
+本文件是 `arch-concept-doc`（体系结构知识线）和 `chip-product-doc`（芯片产品线）共用的规范：隐私边界、调研、写作与引用、图、表格、排版、按批注修订、标题推荐、宣传简介、共用自查。两条线的差别只在“文章骨架”和“封面”，各写在自己的 SKILL.md 里。
 
-源文件在 `kepu-research-doc/references/explainer-common.md`；`chip-lineage-doc/_shared/references/` 里是 `scripts/sync_shared.py` 生成的副本，不手改。
+源文件在 `arch-concept-doc/references/explainer-common.md`；`chip-product-doc/_shared/references/` 里是 `scripts/sync_shared.py` 生成的副本，不手改。
 
 ## A. 隐私边界（公开 vs 私人）
 
@@ -114,7 +114,7 @@ hr { border: 0; border-top: 1px solid #e3e3e3; margin: 12pt 0; }
 
 ## I. 宣传简介（正文之外单独一份）
 
-文档写完后，另写 `<主题>_宣传简介.md`，用于发布时放在文档旁边（公众号/知乎/小红书的导语、资料包说明）。它不进正文。样板：`blurb-example.md`（《看懂 DPU》的简介，用户亲手改过，以它的语气为准；kepu-research-doc 里在 `assets/`，chip-lineage-doc 里在 `_shared/references/`）。结构：
+文档写完后，另写 `<主题>_宣传简介.md`，用于发布时放在文档旁边（公众号/知乎/小红书的导语、资料包说明）。它不进正文。样板：`blurb-example.md`（《看懂 DPU》的简介，用户亲手改过，以它的语气为准；arch-concept-doc 里在 `assets/`，chip-product-doc 里在 `_shared/references/`）。结构：
 
 ```
 # 《<文档标题>》简介
