@@ -114,7 +114,60 @@ def die_gpu(x0, y0, w, h, d):
     return o, anchors
 
 
-DIES = {"gpu": die_gpu}
+STYLES = {  # 方块样式：填充, 描边, 描边宽, 文字色
+    "compute": ("#ffffff", INK, 1.6, INK),
+    "memory": ("rgba(45,49,66,0.10)", INK, 1.2, INK),
+    "store": ("rgba(45,49,66,0.05)", MUTED, 1.0, MUTED),
+    "io": ("rgba(45,49,66,0.05)", MUTED, 1.0, MUTED),
+    "optional": ("none", MUTED, 1.2, MUTED),
+    "focal": (ACCENT_TINT, ACCENT, 1.8, ACCENT),
+}
+
+
+def die_blocks(x0, y0, w, h, d):
+    """通用示意图：任何芯片、编程模型的抽象层、数据流的各级存储都能画。
+    d["blocks"] 每项 {id, x, y, w, h, label, style?, dashed?}；x/y/w/h 是 0–1 的相对坐标（相对 LINE A 左侧画区）。
+    d["links"]（可选）每项 [from_id, to_id]，画成直角连线，表示数据流向。
+    返回的锚点 = 每个方块右上角内侧，供 notes 的 at 引用。"""
+    o, anchors, box = [], {}, {}
+    if d.get("frame", True):
+        o.append(rect(x0, y0, w, h, "rgba(45,49,66,0.03)", MUTED, 1.2, ' stroke-dasharray="6,5"'))
+        if d.get("frame_label"):
+            o.append(t(x0 + 10, y0 + h - 10, d["frame_label"], 12, SOFT, MONO, 500, extra=' letter-spacing="0.08em"'))
+    pad = 14
+    ix, iy, iw, ih = x0 + pad, y0 + pad, w - 2 * pad, h - 2 * pad - (18 if d.get("frame_label") else 0)
+    for b in d["blocks"]:
+        bx, by, bw, bh = ix + b["x"] * iw, iy + b["y"] * ih, b["w"] * iw, b["h"] * ih
+        box[b["id"]] = (bx, by, bw, bh)
+    for a, b in d.get("links", []):
+        # 直角连线，从边到边：上下错开就走竖线，左右并排就走横线
+        ax, ay, aw, ah = box[a]
+        bx, by, bw, bh = box[b]
+        if ay >= by + bh or by >= ay + ah:
+            x1, x2 = ax + aw / 2, bx + bw / 2
+            y1, y2 = (ay, by + bh) if ay >= by + bh else (ay + ah, by)
+            path = f"M{x1:.1f},{y1:.1f} V{(y1 + y2) / 2:.1f} H{x2:.1f} V{y2:.1f}"
+        else:
+            y1, y2 = ay + ah / 2, by + bh / 2
+            x1, x2 = (ax, bx + bw) if ax >= bx + bw else (ax + aw, bx)
+            path = f"M{x1:.1f},{y1:.1f} H{(x1 + x2) / 2:.1f} V{y2:.1f} H{x2:.1f}"
+        o.append(f'<path d="{path}" fill="none" stroke="{MUTED}" stroke-width="1.4" stroke-dasharray="4,4"/>')
+    for b in d["blocks"]:
+        bx, by, bw, bh = box[b["id"]]
+        fill, stroke, sw, tc = STYLES[b.get("style", "compute")]
+        dash = ' stroke-dasharray="6,4"' if b.get("dashed") else ""
+        o.append(rect(bx, by, bw, bh, PAPER, "none", 0))      # 不透明底，避免连线透出来
+        o.append(rect(bx, by, bw, bh, fill, stroke, sw, dash))
+        lines = b["label"] if isinstance(b["label"], list) else [b["label"]]
+        fs = b.get("size", 14)
+        for k, line in enumerate(lines):
+            yy = by + bh / 2 + 5 + (k - (len(lines) - 1) / 2) * (fs + 4)
+            o.append(t(bx + bw / 2, yy, line, fs, tc, SANS, 600 if b.get("style") in ("memory", "focal") else 500, "middle"))
+        anchors[b["id"]] = (bx + bw - 18, by + 18)
+    return o, anchors
+
+
+DIES = {"gpu": die_gpu, "blocks": die_blocks}
 
 
 # ───────────────────────── 产品时间轴 ─────────────────────────
@@ -182,7 +235,7 @@ def build(c):
 
     # LINE A：体系结构线（点阵纸 + 示意版图 + 编号说明）
     a0 = y
-    a1 = a0 + 400
+    a1 = a0 + (400 if c.get("timeline") else 560)
     o.append(f'<rect x="0" y="{a0}" width="{W}" height="{a1 - a0}" fill="url(#dots)"/>')
     o.append(f'<line x1="{M}" y1="{a0}" x2="{W - M}" y2="{a0}" stroke="{RULE}"/>')
     o.append(t(M, a0 + 36, "LINE A", 14, ACCENT, MONO, 600, extra=' letter-spacing="0.18em"'))
@@ -199,7 +252,8 @@ def build(c):
     for i, n in enumerate(die["notes"]):
         num = CIRCLED[i]
         focal = n.get("focal", False)
-        ax, ay = anchors[n["at"]]
+        at = n["at"]  # 区域名 / 方块 id，或 [x, y] 相对坐标（0–1，相对 LINE A 左侧画区）
+        ax, ay = (dx + at[0] * dw, dy + at[1] * dh) if isinstance(at, list) else anchors[at]
         o.append(marker(ax, ay, num, focal))
         yy = ly + i * step
         o.append(t(lx, yy, f'{num} {n["tag"]}', 14, ACCENT if focal else SOFT, MONO, 600,
@@ -207,12 +261,14 @@ def build(c):
         o.append(t(lx, yy + 32, n["text"], 22, INK, SANS, 500))   # 一行，≤14 个汉字
     o.append(f'<line x1="{M}" y1="{a1}" x2="{W - M}" y2="{a1}" stroke="{RULE}"/>')
 
-    # LINE B：产品线
-    b0 = a1 + 36
-    o.append(t(M, b0 + 6, "LINE B", 14, ACCENT, MONO, 600, extra=' letter-spacing="0.18em"'))
-    o.append(t(M + 74, b0 + 6, c["line_b"], 18, INK, SANS, 600))
-    o += timeline(b0 + 26, c)
-    b1 = b0 + 26 + 40 + 78 * (len(c["timeline"]["lanes"]) - 1) + 46
+    # LINE B：产品线（可省略：不写 timeline 时整段不画，下方内容上移）
+    b1 = a1
+    if c.get("timeline"):
+        b0 = a1 + 36
+        o.append(t(M, b0 + 6, "LINE B", 14, ACCENT, MONO, 600, extra=' letter-spacing="0.18em"'))
+        o.append(t(M + 74, b0 + 6, c["line_b"], 18, INK, SANS, 600))
+        o += timeline(b0 + 26, c)
+        b1 = b0 + 26 + 40 + 78 * (len(c["timeline"]["lanes"]) - 1) + 46
 
     # 这期要讲什么（不放数字统计）
     ty = b1 + 34

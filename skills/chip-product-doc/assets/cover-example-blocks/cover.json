@@ -1,0 +1,35 @@
+{
+  "series": {"name": "芯片门道", "tagline": "ARCH × PRODUCT", "handle": ""},
+  "issue": 3,
+  "eyebrow": "HOPPER · CUDA · TMA · CLUSTER · ASYNC",
+  "title": ["H100 把什么", "交给了程序员"],
+  "subtitle": ["搬数据从“每个线程自己搬”，", "变成“交给一个专门的单元”"],
+  "line_a": "编程模型 · 数据从显存走到矩阵单元",
+  "die": {
+    "kind": "blocks",
+    "frame_label": "ONE SM · 示意",
+    "blocks": [
+      {"id": "tc", "x": 0.05, "y": 0.04, "w": 0.42, "h": 0.2, "label": "矩阵单元", "style": "compute"},
+      {"id": "rf", "x": 0.53, "y": 0.04, "w": 0.42, "h": 0.2, "label": "寄存器", "style": "store"},
+      {"id": "smem", "x": 0.05, "y": 0.32, "w": 0.9, "h": 0.17, "label": "共享内存 / L1", "style": "memory"},
+      {"id": "tma", "x": 0.05, "y": 0.57, "w": 0.42, "h": 0.17, "label": "TMA 搬运单元", "style": "focal"},
+      {"id": "l2", "x": 0.53, "y": 0.57, "w": 0.42, "h": 0.17, "label": "L2", "style": "memory"},
+      {"id": "hbm", "x": 0.05, "y": 0.82, "w": 0.9, "h": 0.15, "label": "HBM 显存", "style": "store"}
+    ],
+    "links": [["hbm", "l2"], ["l2", "tma"], ["tma", "smem"], ["smem", "tc"]],
+    "caption": "示意图，非实拍",
+    "notes": [
+      {"at": "tma", "tag": "ASYNC COPY", "text": "为什么要单独造一个搬运单元", "focal": true},
+      {"at": "smem", "tag": "SHARED MEM", "text": "共享内存为何能跨块共享", "focal": false},
+      {"at": "tc", "tag": "TENSOR CORE", "text": "矩阵指令为何改成整组发射"},
+      {"at": "l2", "tag": "MEMORY MODEL", "text": "异步之后，谁保证先后顺序"}
+    ]
+  },
+  "topics": [
+    ["ARCH", "程序员看到的三层抽象，各对应哪块硬件"],
+    ["PRODUCT", "比 A100 多暴露了什么，又藏起了什么"],
+    ["WHY", "为什么越新的芯片越难写，却越快"]
+  ],
+  "meta": "芯片门道 · 第 03 期 · 示例：编程模型",
+  "desc": "芯片门道编程模型示例封面：一个 SM 的示意图，数据从 HBM 经 L2、TMA 进共享内存再到矩阵单元，编号标出四个抽象，无时间轴。"
+}
