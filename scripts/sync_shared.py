@@ -26,10 +26,19 @@ TARGETS = {
     "repo-reader": ("scripts/md_escape_check.py", "references/mermaid-rules.md"),
     "book-reader": ("references/mermaid-rules.md",),
     "paper-to-zotero": ("scripts/user_config.py", "scripts/zotero_key_cache.py", "user-config.json"),
+    "chip-lineage-doc": (),  # 不用 skills/_shared，只带下面从 kepu-research-doc 复制的文件
 }
-# 跨 skill 引用的文件：npx 下只有同时装了 concept-notes 才找得到，所以也复制进依赖它的 skill。
+# 跨 skill 引用的文件：npx 下只有同时装了源 skill 才找得到，所以也复制进依赖它的 skill。
+# .py 放进副本的 scripts/，其余放进 references/。
+KEPU = SKILLS / "kepu-research-doc"
 EXTRA_FILES = {
     SKILLS / "concept-notes" / "references" / "concept-categories.md": ("paper-reader", "daily-papers"),
+    # 科普文档的两条线（知识线 kepu-research-doc、产品线 chip-lineage-doc）共用的规范和脚本，源在知识线。
+    KEPU / "references" / "explainer-common.md": ("chip-lineage-doc",),
+    KEPU / "assets" / "blurb-example.md": ("chip-lineage-doc",),
+    KEPU / "scripts" / "check_refs.py": ("chip-lineage-doc",),
+    KEPU / "scripts" / "export_cover.py": ("chip-lineage-doc",),
+    KEPU / "scripts" / "make_dd_example.py": ("chip-lineage-doc",),
 }
 # 个人配置和缓存不进副本。
 EXCLUDED_NAMES = {"user-config.local.json", "__pycache__", ".DS_Store"}
@@ -47,7 +56,7 @@ def source_files(name: str) -> dict[Path, Path]:
         files[rel] = path
     for path, users in EXTRA_FILES.items():
         if name in users:
-            files[Path("references") / path.name] = path
+            files[Path("scripts" if path.suffix == ".py" else "references") / path.name] = path
     return files
 
 
