@@ -3,8 +3,8 @@
 
 沿用知识线的配色、字体和“不放数字统计”的规定，在此之上加系列识别：
   顶栏 = 系列名 + 期号；中部 = 两条线：
-    LINE A 体系结构线：一张示意版图（芯片“原本的样子”），用 ①②③④ 标出这期要讲的结构，右侧逐条一句问题；
-    LINE B 产品线：一到两条产品时间轴，本期主角那一代用 accent，未出货的用虚线圈。
+    示意图区（INSIDE）：芯片“原本的样子”，用 ①②③④ 标出这期要讲的结构，右侧逐条一句问题；
+    时间轴区（LINEAGE，可省略）：一到两条产品时间轴，本期主角那一代用 accent，未出货的用虚线圈。
   底部 = 这期要讲的 3 个问题 + 页脚。
 
 用法（在 skill 目录下）：
@@ -126,7 +126,7 @@ STYLES = {  # 方块样式：填充, 描边, 描边宽, 文字色
 
 def die_blocks(x0, y0, w, h, d):
     """通用示意图：任何芯片、编程模型的抽象层、数据流的各级存储都能画。
-    d["blocks"] 每项 {id, x, y, w, h, label, style?, dashed?}；x/y/w/h 是 0–1 的相对坐标（相对 LINE A 左侧画区）。
+    d["blocks"] 每项 {id, x, y, w, h, label, style?, dashed?}；x/y/w/h 是 0–1 的相对坐标（相对示意图画区）。
     d["links"]（可选）每项 [from_id, to_id]，画成直角连线，表示数据流向。
     返回的锚点 = 每个方块右上角内侧，供 notes 的 at 引用。"""
     o, anchors, box = [], {}, {}
@@ -233,13 +233,13 @@ def build(c):
         o.append(t(M, y + 46 + i * 36, line, 26, MUTED, SANS, 400))
     y += 46 + 36 * (len(c["subtitle"]) - 1) + 40
 
-    # LINE A：体系结构线（点阵纸 + 示意版图 + 编号说明）
+    # 示意图区：点阵纸 + 示意图 + 编号说明
     a0 = y
     a1 = a0 + (400 if c.get("timeline") else 560)
     o.append(f'<rect x="0" y="{a0}" width="{W}" height="{a1 - a0}" fill="url(#dots)"/>')
     o.append(f'<line x1="{M}" y1="{a0}" x2="{W - M}" y2="{a0}" stroke="{RULE}"/>')
-    o.append(t(M, a0 + 36, "LINE A", 14, ACCENT, MONO, 600, extra=' letter-spacing="0.18em"'))
-    o.append(t(M + 74, a0 + 36, c["line_a"], 18, INK, SANS, 600))
+    o.append(t(M, a0 + 36, "INSIDE", 14, ACCENT, MONO, 600, extra=' letter-spacing="0.18em"'))
+    o.append(t(M + 84, a0 + 36, c.get("diagram_title", c.get("line_a", "")), 18, INK, SANS, 600))
     die = c["die"]
     dx, dy, dw, dh = M, a0 + 56, 500, a1 - a0 - 112
     frag, anchors = DIES[die.get("kind", "gpu")](dx, dy, dw, dh, die)
@@ -252,7 +252,7 @@ def build(c):
     for i, n in enumerate(die["notes"]):
         num = CIRCLED[i]
         focal = n.get("focal", False)
-        at = n["at"]  # 区域名 / 方块 id，或 [x, y] 相对坐标（0–1，相对 LINE A 左侧画区）
+        at = n["at"]  # 区域名 / 方块 id，或 [x, y] 相对坐标（0–1，相对示意图画区）
         ax, ay = (dx + at[0] * dw, dy + at[1] * dh) if isinstance(at, list) else anchors[at]
         o.append(marker(ax, ay, num, focal))
         yy = ly + i * step
@@ -261,12 +261,12 @@ def build(c):
         o.append(t(lx, yy + 32, n["text"], 22, INK, SANS, 500))   # 一行，≤14 个汉字
     o.append(f'<line x1="{M}" y1="{a1}" x2="{W - M}" y2="{a1}" stroke="{RULE}"/>')
 
-    # LINE B：产品线（可省略：不写 timeline 时整段不画，下方内容上移）
+    # 时间轴区（可省略：不写 timeline 时整段不画，示意图区变高）
     b1 = a1
     if c.get("timeline"):
         b0 = a1 + 36
-        o.append(t(M, b0 + 6, "LINE B", 14, ACCENT, MONO, 600, extra=' letter-spacing="0.18em"'))
-        o.append(t(M + 74, b0 + 6, c["line_b"], 18, INK, SANS, 600))
+        o.append(t(M, b0 + 6, "LINEAGE", 14, ACCENT, MONO, 600, extra=' letter-spacing="0.18em"'))
+        o.append(t(M + 84, b0 + 6, c.get("timeline_title", c.get("line_b", "")), 18, INK, SANS, 600))
         o += timeline(b0 + 26, c)
         b1 = b0 + 26 + 40 + 78 * (len(c["timeline"]["lanes"]) - 1) + 46
 

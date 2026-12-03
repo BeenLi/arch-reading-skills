@@ -1,7 +1,7 @@
 {
   "series": {
     "name": "芯片门道",
-    "tagline": "ARCH × PRODUCT",
+    "tagline": "INSIDE THE CHIP",
     "handle": ""
   },
   "issue": 1,
@@ -14,7 +14,7 @@
     "从图形着色器到 AI 工厂，",
     "每一代都把晶体管押在了哪里"
   ],
-  "line_a": "体系结构线 · 一块计算卡原本的样子",
+  "diagram_title": "一块计算卡原本的样子",
   "die": {
     "kind": "gpu",
     "hbm_per_side": 3,
@@ -49,7 +49,7 @@
       }
     ]
   },
-  "line_b": "产品线 · 两家每一代怎么取舍",
+  "timeline_title": "两家每一代怎么取舍",
   "timeline": {
     "years": [
       2016,
@@ -133,11 +133,11 @@
   },
   "topics": [
     [
-      "ARCH",
+      "STRUCTURE",
       "SIMT、矩阵单元、HBM、互联各在解决什么"
     ],
     [
-      "PRODUCT",
+      "TRADEOFF",
       "同一道题，两家为什么交出不同答案"
     ],
     [
