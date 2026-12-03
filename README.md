@@ -276,7 +276,7 @@ The scanner ignores `_concepts/`, `_inbox/`, `_index_*.md` and links between pap
 Add https://arxiv.org/abs/2405.10170 to Zotero
 ```
 
-Fetches metadata (Crossref / arXiv), checks for duplicates, picks a leaf collection from the abstract (under `paper_to_zotero.collection_root`, guided by `collection_hints`), downloads the PDF (arXiv → open access → publisher), and creates the item with the PDF attached through the Zotero 10 local API. With no PDF it stops before creating anything. Afterwards it asks once whether to read the paper with `paper-reader`.
+Fetches metadata (Crossref / arXiv), checks for duplicates, picks a leaf collection from the abstract (under `paper_to_zotero.collection_root`, guided by `collection_hints`), downloads the PDF (arXiv → open access → publisher), and creates the item with the PDF attached through the Zotero 10 local API. With no PDF it stops before creating anything. If the library has collections organised by venue (`_Indexes / Venues / …`) or by product (`_Indexes / Products / …`), the matching one is added as a second home; a product collection only takes papers that study that product itself. Afterwards it asks once whether to read the paper with `paper-reader`.
 
 The reverse direction is wired too: when you ask `paper-reader` to read a link, DOI or title, it first looks the paper up in Zotero and, if it is missing, calls this skill to add it (skipping the question above) before saving the note under the matching collection folder. If adding fails, it stops, says why, and waits for you before reading.
 
